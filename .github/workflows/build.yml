@@ -8,9 +8,9 @@ jobs:
       - name: Unzip source
         run: |
           unzip -o *.zip -d extracted
-          ls -R extracted | head -n 100
-          PROJECT_DIR=$(dirname $(find extracted -name "gradlew" | head -n 1))
-          echo "Found in $PROJECT_DIR"
+          ls -la extracted
+          if [ -f extracted/settings.gradle.kts ] || [ -f extracted/settings.gradle ]; then PROJECT_DIR=extracted; else PROJECT_DIR=$(find extracted -maxdepth 2 -name "settings.gradle*" -printf "%h\n" | head -n 1); fi
+          echo "PROJECT_DIR=$PROJECT_DIR"
           cp -rf $PROJECT_DIR/. ./
           ls -la
       - name: Set up JDK 17
@@ -18,10 +18,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
       - name: Build APK
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
+          if [ -f gradlew ]; then chmod +x gradlew && ./gradlew assembleDebug --stacktrace; else gradle assembleDebug --stacktrace; fi
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
