@@ -7,10 +7,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unzip source
         run: |
-          ls *.zip
           unzip -o *.zip -d extracted
-          shopt -s dotglob
-          cp -rf extracted/*/* ./ 2>/dev/null || cp -rf extracted/* ./
+          ls -R extracted | head -n 100
+          PROJECT_DIR=$(dirname $(find extracted -name "gradlew" | head -n 1))
+          echo "Found in $PROJECT_DIR"
+          cp -rf $PROJECT_DIR/. ./
           ls -la
       - name: Set up JDK 17
         uses: actions/setup-java@v4
