@@ -11,9 +11,9 @@ jobs:
           if [ -f extracted/settings.gradle.kts ] || [ -f extracted/settings.gradle ]; then PROJECT_DIR=extracted; else PROJECT_DIR=$(find extracted -maxdepth 2 -name "settings.gradle*" -printf "%h\n" | head -n 1); fi
           cp -rf $PROJECT_DIR/. ./
           cat app/build.gradle.kts 2>/dev/null || cat app/build.gradle
-      - name: Fix minSdk to 24
+      - name: Fix minSdk to 30 for Android 11+
         run: |
-          sed -i 's/minSdk[ =]*23/minSdk = 24/g; s/minSdkVersion[ =]*23/minSdkVersion 24/g; s/minSdk[ =]*21/minSdk = 24/g; s/minSdk[ =]*22/minSdk = 24/g' app/build.gradle.kts app/build.gradle 2>/dev/null || true
+          sed -i -E 's/minSdk[ ]*=[ ]*[0-9]+/minSdk = 30/g; s/minSdkVersion[ ]+[0-9]+/minSdkVersion 30/g; s/minSdk[ ]+[0-9]+/minSdk 30/g' app/build.gradle.kts app/build.gradle 2>/dev/null || true
           grep -n "minSdk" app/build.gradle.kts app/build.gradle 2>/dev/null || true
       - name: Set up JDK 17
         uses: actions/setup-java@v4
